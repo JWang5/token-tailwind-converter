@@ -111,7 +111,7 @@ async function buildCss(tokens: Record<string, unknown>): Promise<string> {
             {
               destination: 'tokens.css',
               format: 'css/variables',
-              options: { outputReferences: false },
+              options: { outputReferences: true },
             },
           ],
         },

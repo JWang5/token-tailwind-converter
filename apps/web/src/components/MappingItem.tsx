@@ -24,15 +24,15 @@ export function MappingItem({ mapping, onUpdateThemeKey }: MappingItemProps) {
   }, [mapping.cssVarName, mapping.themeKey, onUpdateThemeKey, themeKeyInput]);
 
   return (
-    <div className="grid gap-sm rounded-2xl border border-border bg-panel p-xl">
+    <div className="grid gap-sm rounded-2xl border border-border p-xl">
       <span className="inline-flex w-fit rounded-full bg-secondary px-md py-2xs text-sm font-semibold tracking-[0.02em] text-primary">
         {mapping.path.join("/")}
       </span>
-      <div className="grid items-center gap-x-lg gap-y-xs grid-cols-[120px_minmax(0,1fr)] max-[900px]:grid-cols-1 max-[900px]:gap-2xs">
+      <div className="grid items-center gap-x-lg gap-y-xs grid-cols-[100px_minmax(0,1fr)] max-[900px]:grid-cols-1 max-[900px]:gap-2xs">
         <span className="text-md font-semibold leading-none text-text-muted">CSS</span>
         <span className="font-mono text-md font-semibold text-text">{mapping.cssVarName}</span>
       </div>
-      <div className="grid items-center gap-x-lg gap-y-xs grid-cols-[120px_minmax(0,1fr)] max-[900px]:grid-cols-1 max-[900px]:gap-2xs">
+      <div className="grid items-center gap-x-lg gap-y-xs grid-cols-[100px_minmax(0,1fr)] max-[900px]:grid-cols-1 max-[900px]:gap-2xs">
         <span className="text-md font-semibold leading-none text-text-muted">Tailwind</span>
         <input
           className="w-full max-w-[560px] rounded-md border border-border bg-field-background px-xl py-xs font-mono text-md text-input-text outline-none focus:border-primary"
@@ -40,8 +40,8 @@ export function MappingItem({ mapping, onUpdateThemeKey }: MappingItemProps) {
           onChange={(event) => setThemeKeyInput(event.target.value)}
         />
       </div>
-      <div className="grid items-center gap-x-lg gap-y-xs grid-cols-[120px_minmax(0,1fr)] max-[900px]:grid-cols-1 max-[900px]:gap-2xs">
-        <span className="text-md font-semibold leading-none text-text-muted">Value</span>
+      <div className="grid items-center gap-x-lg gap-y-xs grid-cols-[100px_minmax(0,1fr)] max-[900px]:grid-cols-1 max-[900px]:gap-2xs">
+        <span className="text-md font-semibold leading-none text-text-muted">CSS Value</span>
         <div className="inline-flex items-center gap-sm">
           {mapping.type === "color" ? (
             <span

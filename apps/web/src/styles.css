@@ -33,6 +33,8 @@
   --spacing-2xl: 2rem;
   --spacing-3xl: 3rem;
   --spacing-4xl: 5rem;
+    --spacing-global-dimension-7xs: 50px;
+
 
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;

@@ -132,9 +132,7 @@ export function useTokenConverter(): [ConversionState, ConversionActions] {
   }
 
   function onUpdateThemeKey(cssVarName: string, themeKey: string) {
-    const nextMappings = mappings.map((mapping) =>
-      mapping.cssVarName === cssVarName ? updateMappingKey(mapping, themeKey) : mapping
-    );
+    const nextMappings = updateMappingKey(mappings, cssVarName, themeKey);
     setMappings(nextMappings);
     setConfigOutput(generateTailwindConfig(nextMappings));
   }

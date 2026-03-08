@@ -36,7 +36,6 @@ export function DashboardSection({
       <section className={`${panelBase} p-xl`}>
         <div>
           <h2 className="text-xl font-semibold">2. Review generated output</h2>
-          <p className="text-text-muted">CSS comes from Style Dictionary. Tailwind config comes from shared mapping logic.</p>
         </div>
         <div className="mt-md flex flex-wrap gap-sm">
           <button
@@ -52,21 +51,16 @@ export function DashboardSection({
             Export Tailwind CSS
           </button>
         </div>
-      </section>
-
-      <section className={`${panelBase} mt-xl grid overflow-hidden [grid-template-columns:repeat(2,minmax(0,1fr))] max-[900px]:grid-cols-1`}>
-        <div className="border-r border-border max-[900px]:border-b max-[900px]:border-r-0">
+      <div className="mt-2xl grid gap-8 overflow-hidden [grid-template-columns:repeat(2,minmax(0,1fr))] max-[900px]:grid-cols-1">
           <CodeOutputPanel
             title="Generated CSS variables"
-            subtitle="Built on the server with Style Dictionary."
             content={cssOutput}
           />
-        </div>
         <CodeOutputPanel
-          title="Generated Tailwind config"
-          subtitle="Derived from the editable mapping review."
+          title="Generated Tailwind CSS"
           content={configOutput}
         />
+        </div>
       </section>
 
       <section className={`${panelBase} p-xl`}>
@@ -75,7 +69,7 @@ export function DashboardSection({
           <p className="text-text-muted">Use tabs to review token categories. Changes are reflected in the exported file.</p>
         </div>
         <MappingTabs tabs={availableTabs} activeTab={activeTab} onSetActiveTab={onSetActiveTab} />
-        <div className="grid grid-cols-2 gap-md max-[900px]:grid-cols-1">
+        <div className="grid grid-cols-2 gap-xl max-[900px]:grid-cols-1">
           {visibleMappings.map((mapping) => (
             <MappingItem
               key={mapping.cssVarName}

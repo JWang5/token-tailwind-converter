@@ -34,6 +34,7 @@ export interface TokenPreview {
 export interface TokenMapping extends ParsedToken {
   cssVarName: string;
   themeKey: string;
+  themeValue: string; // direct CSS value, or var(--other-themeKey) for token references
   category: TailwindCategory;
   tailwindKey: string;
   utility: string;
@@ -66,26 +67,51 @@ export function flattenTokens(node: unknown, path: string[] = []): ParsedToken[]
 }
 
 export function createMappings(tokens: ParsedToken[]): TokenMapping[] {
-  return tokens.map((token) => {
+  // First pass: build all mappings with themeKeys so references can be resolved.
+  const partial = tokens.map((token) => {
     const cssVarName = `--${token.path.join("-")}`;
     const tailwindKey = token.path.join("-");
     return {
       ...token,
       cssVarName,
       themeKey: suggestThemeKey(token, cssVarName),
+      themeValue: "", // filled below
       category: getTailwindCategory(token),
       tailwindKey,
       utility: suggestUtilityClass(token, tailwindKey),
       preview: buildPreview(token)
     };
   });
+
+  // Second pass: resolve reference values like {color.brand-a.primary} → var(--themeKey).
+  return partial.map((mapping) => ({
+    ...mapping,
+    themeValue: resolveThemeValue(mapping, partial)
+  }));
 }
 
-export function updateMappingKey(mapping: TokenMapping, themeKey: string): TokenMapping {
-  return {
-    ...mapping,
-    themeKey: themeKey.trim() || mapping.cssVarName
-  };
+export function updateMappingKey(
+  mappings: TokenMapping[],
+  cssVarName: string,
+  newThemeKey: string
+): TokenMapping[] {
+  const target = mappings.find((m) => m.cssVarName === cssVarName);
+  if (!target) return mappings;
+
+  const resolvedKey = newThemeKey.trim() || target.themeKey;
+  const oldRef = `var(${target.themeKey})`;
+  const newRef = `var(${resolvedKey})`;
+
+  return mappings.map((mapping) => {
+    if (mapping.cssVarName === cssVarName) {
+      return { ...mapping, themeKey: resolvedKey };
+    }
+    // Cascade: update any themeValue that var()-references the renamed key.
+    if (mapping.themeValue === oldRef) {
+      return { ...mapping, themeValue: newRef };
+    }
+    return mapping;
+  });
 }
 
 export function generateTailwindConfig(mappings: TokenMapping[]): string {
@@ -115,12 +141,28 @@ export function generateTailwindConfig(mappings: TokenMapping[]): string {
     first = false;
     lines.push(`  /* ${group} */`);
     for (const token of tokens) {
-      lines.push(`  ${token.themeKey}: var(${token.cssVarName});`);
+      lines.push(`  ${token.themeKey}: ${token.themeValue};`);
     }
   }
 
   lines.push("}", "");
   return lines.join("\n");
+}
+
+function resolveThemeValue(
+  mapping: { value: string | number; path: string[] },
+  allMappings: Array<{ path: string[]; themeKey: string }>
+): string {
+  const raw = String(mapping.value);
+  const match = raw.match(/^\{(.+)\}$/);
+  if (!match) {
+    return typeof mapping.value === "number" ? `${mapping.value}px` : raw;
+  }
+  // Reference like {color.brand-a.primary} → look up themeKey of that token.
+  const refPath = match[1].split(".").map(slugify);
+  const refKey = refPath.join("-");
+  const ref = allMappings.find((m) => m.path.join("-") === refKey);
+  return ref ? `var(${ref.themeKey})` : raw;
 }
 
 export function slugify(value: string): string {
@@ -215,29 +257,32 @@ function suggestUtilityClass(token: ParsedToken, tailwindKey: string): string {
   }
 }
 
-function extractTailwindKey(utility: string, fallback: string): string {
-  if (!utility) return fallback;
-  const parts = utility.split("-");
-  if (parts.length < 2) return fallback;
-  return slugify(parts.slice(1).join("-"));
-}
-
-// Maps a token to the closest Tailwind v4 default theme variable.
-// Colors and spacing stay as custom vars; radius/font-size/shadow
-// get mapped to --radius-*, --text-*, --shadow-* respectively.
-function suggestThemeKey(token: ParsedToken, cssVarName: string): string {
-  const size = normalizeSizeName(token.path[token.path.length - 1] ?? "");
+// Maps a token to the Tailwind v4 theme variable namespace for its type.
+// Path segments that duplicate the type prefix are stripped to avoid --color-color-*.
+function suggestThemeKey(token: ParsedToken, _cssVarName: string): string {
+  const last = normalizeSizeName(token.path[token.path.length - 1] ?? "");
 
   switch (token.type) {
+    case "color":
+      return `--color-${stripLeading(token.path, ["color"]).join("-") || last}`;
+    case "spacing":
+      return `--spacing-${stripLeading(token.path, ["spacing", "space"]).join("-") || last}`;
     case "borderRadius":
-      return `--radius-${size}`;
+      return `--radius-${last}`;
     case "fontSize":
-      return `--text-${size}`;
+      return `--text-${last}`;
     case "boxShadow":
-      return `--shadow-${size}`;
+      return `--shadow-${last}`;
+    case "opacity":
+      return `--opacity-${token.path.join("-")}`;
     default:
-      return cssVarName;
+      return `--${token.path.join("-")}`;
   }
+}
+
+function stripLeading(path: string[], prefixes: string[]): string[] {
+  const first = path[0]?.toLowerCase() ?? "";
+  return prefixes.some((p) => first === p) ? path.slice(1) : path;
 }
 
 const SIZE_ALIASES: Record<string, string> = {

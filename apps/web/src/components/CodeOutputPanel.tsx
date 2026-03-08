@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 
 interface CodeOutputPanelProps {
   title: string;
-  subtitle: string;
+  subtitle?: string;
   content: string;
   defaultExpanded?: boolean;
 }
@@ -17,16 +17,16 @@ export function CodeOutputPanel({
   const panelId = useId();
 
   return (
-    <div className="p-xl">
+    <div>
       <button
         type="button"
-        className="mb-sm flex w-full items-center justify-between text-left"
+        className="mb-sm flex w-full gap-4 items-center text-left"
         onClick={() => setExpanded((value) => !value)}
         aria-expanded={expanded}
         aria-controls={panelId}
       >
+        <span className="text-4xl text-text-muted cursor-pointer">{expanded ? "−" : "+"}</span>
         <h2 className="text-xl font-semibold">{title}</h2>
-        <span className="text-xl text-text-muted cursor-pointer">{expanded ? "−" : "+"}</span>
       </button>
       <div className="mb-md">
         <p className="text-text-muted">{subtitle}</p>
