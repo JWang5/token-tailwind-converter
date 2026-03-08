@@ -1,0 +1,19 @@
+{
+  "name": "token-tailwind-converter",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:web": "npm run dev --workspace @ttc/web",
+    "dev:api": "npm run dev --workspace @ttc/api",
+    "build:web": "npm run build --workspace @ttc/web",
+    "build:api": "npm run build --workspace @ttc/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

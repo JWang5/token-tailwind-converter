@@ -1,0 +1,33 @@
+{
+  "color": {
+    "brand-a": {
+      "primary": { "value": "#db5b2a", "type": "color" },
+      "secondary": { "value": "#1d6b57", "type": "color" },
+      "surface": { "value": "#fffaf2", "type": "color" }
+    },
+    "text": {
+      "default": { "value": "#191510", "type": "color" },
+      "muted": { "value": "#6b6257", "type": "color" }
+    }
+  },
+  "letterspacing": {
+    "xs": { "value": "4px", "type": "spacing" },
+    "sm": { "value": "8px", "type": "spacing" },
+    "md": { "value": "16px", "type": "spacing" },
+    "lg": { "value": "24px", "type": "spacing" }
+  },
+  "radius": {
+    "sm": { "value": "8px", "type": "borderRadius" },
+    "lg": { "value": "20px", "type": "borderRadius" }
+  },
+  "typography": {
+    "body": { "value": "16px", "type": "fontSize" },
+    "display": { "value": "48px", "type": "fontSize" }
+  },
+  "shadow": {
+    "soft": {
+      "value": "0 20px 50px rgba(25, 21, 16, 0.12)",
+      "type": "boxShadow"
+    }
+  }
+}
