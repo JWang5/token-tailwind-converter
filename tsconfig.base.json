@@ -11,11 +11,8 @@
     "allowSyntheticDefaultImports": true,
     "baseUrl": ".",
     "paths": {
-      "@ttc/core": [
-        "packages/core/src/index.ts"
-      ],
-      "@ttc/converter": [
-        "packages/converter/src/index.ts"
+      "token-tailwind": [
+        "packages/token-tailwind/src/index.ts"
       ]
     }
   }

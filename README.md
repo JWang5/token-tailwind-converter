@@ -1,63 +1,69 @@
-# Token Tailwind Converter
+# token-tailwind-converter
 
-Scalable workspace for converting design token JSON into CSS variables and
-Tailwind-ready theme output.
+Convert design token JSON into CSS custom properties, Tailwind v4 theme config, and Flutter Dart constants.
 
 ## Structure
 
 ```text
 apps/
-  api/        Fastify API — uses @ttc/converter to handle conversion requests
-  web/        React + Vite UI for upload, visual mapping review, and export
+  web/              React + Vite UI — upload tokens, review mappings, export outputs
 packages/
-  converter/  Node.js package: convert(tokens) → { css, tailwindConfig, mappings }
-  core/       Shared token parsing, mapping types, and Tailwind config generation
+  token-tailwind/   Zero-dependency library + CLI for token conversion
 examples/
   sample-tokens.json
 ```
 
-## Packages
+## `token-tailwind` package
 
-### `@ttc/converter`
-
-The main conversion package. Takes a design token object and returns all three
-outputs in one call:
+The core library. Zero dependencies — works in browsers and Node.js.
 
 ```ts
-import { convert } from '@ttc/converter';
+import { flattenTokens, createMappings, generateCssVariables, generateTailwindConfig } from 'token-tailwind';
 
-const { css, tailwindConfig, mappings } = await convert(tokens);
+const tokens = JSON.parse(fs.readFileSync('tokens.json', 'utf8'));
+const mappings = createMappings(flattenTokens(tokens));
+
+const css = generateCssVariables(mappings);    // :root { --color-primary: #db5b2a; }
+const theme = generateTailwindConfig(mappings); // @theme { --color-primary: #db5b2a; }
 ```
 
-- Runs Style Dictionary (server-side) to produce CSS custom properties
-- Uses `@ttc/core` to build token mappings and the Tailwind theme config
-- Can be used standalone in any Node.js project
+Supports Tokens Studio (Figma) multi-set format and resolves cross-token references like `{color.brand.primary}`.
 
-### `@ttc/core`
+### CLI
 
-Pure logic with no runtime dependencies. Handles token traversal, type
-inference, Tailwind category mapping, and config generation. Also used by the
-web app for client-side operations (editing mappings, regenerating the config
-after user changes).
-
-## Request flow
-
+```bash
+npx token-tailwind tokens.json --all
 ```
-Browser (localhost:5173)
-  └─ POST /api/convert  →  Vite proxy  →  Fastify (localhost:3002)
-                                               └─ @ttc/converter.convert()
-                                                    ├─ @ttc/core  (mappings + tailwindConfig)
-                                                    └─ Style Dictionary  (css)
-                                          ← { css, tailwindConfig, mappings }
-```
+
+| Flag         | Output                         |
+|--------------|--------------------------------|
+| `--css`      | `tokens.css` — CSS custom properties |
+| `--tailwind` | `tailwind.css` — Tailwind v4 `@theme` block |
+| `--flutter`  | `app_tokens.dart` — Flutter `AppTokens` class |
+| `--all`      | All three formats              |
+| `--out <dir>`| Output directory (default: `.`) |
+
+Default (no flags): generates `--css` and `--tailwind`.
+
+## Web app
+
+Interactive UI for uploading a token JSON file, reviewing and editing the generated mappings, and downloading the CSS and Tailwind outputs. Conversion runs entirely client-side using the `token-tailwind` library.
+
+1. Upload a `.json` file or load the included sample
+2. Review token mappings by category (colors, spacing, typography, …)
+3. Edit Tailwind theme keys inline — outputs regenerate on change
+4. Download `tokens.css` and `tailwind.css`
 
 ## Run locally
 
-1. `npm install`
-2. `npm run dev`
+```bash
+npm install
+npm run dev       # web app at http://localhost:5173
+```
 
-Web runs on `http://localhost:5173`.
-API runs on `http://localhost:3002`.
+## Build
 
-If you only start the web app, token conversion will fail because Style
-Dictionary runs inside the Fastify API via `@ttc/converter`.
+```bash
+npm run build     # build token-tailwind library (dist/)
+npm run build:web # type-check + bundle web app
+```

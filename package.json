@@ -7,13 +7,8 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "concurrently -k \"npm run dev:api\" \"npm run dev:web\"",
-    "dev:web": "npm run dev --workspace @ttc/web",
-    "dev:api": "npm run dev --workspace @ttc/api",
-    "build:web": "npm run build --workspace @ttc/web",
-    "build:api": "npm run build --workspace @ttc/api"
-  },
-  "devDependencies": {
-    "concurrently": "^9.1.2"
+    "dev": "npm run dev --workspace @ttc/web",
+    "build": "npm run build --workspace token-tailwind",
+    "build:web": "npm run build --workspace @ttc/web"
   }
 }

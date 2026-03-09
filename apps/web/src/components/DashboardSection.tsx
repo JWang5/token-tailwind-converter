@@ -1,4 +1,4 @@
-import type { TokenMapping } from "@ttc/core";
+import type { TokenMapping } from "token-tailwind";
 import type { MappingTab, MappingTabItem } from "../converter/types";
 import { CodeOutputPanel } from "./CodeOutputPanel";
 import { MappingItem } from "./MappingItem";

@@ -1,12 +1,14 @@
 import { useMemo, useState, type ChangeEvent, type DragEvent } from "react";
 import {
+  createMappings,
   flattenTokens,
+  generateCssVariables,
   generateTailwindConfig,
+  normalizeTokens,
   type TokenMapping,
   updateMappingKey
-} from "@ttc/core";
+} from "token-tailwind";
 import sampleTokens from "../../../../examples/sample-tokens.json";
-import { parseApiResponse, postConvert } from "../converter/api";
 import {
   getTabLabel,
   type MappingTab,
@@ -30,8 +32,8 @@ export interface ConversionActions {
   setActiveTab: (tab: MappingTab) => void;
   onFileChange: (event: ChangeEvent<HTMLInputElement>) => Promise<void>;
   onFileDrop: (event: DragEvent<HTMLLabelElement>) => Promise<void>;
-  onConvertClick: () => Promise<void>;
-  onLoadSample: () => Promise<void>;
+  onConvertClick: () => void;
+  onLoadSample: () => void;
   onUpdateThemeKey: (cssVarName: string, themeKey: string) => void;
   resetState: () => void;
 }
@@ -51,35 +53,22 @@ export function useTokenConverter(): [ConversionState, ConversionActions] {
     [activeTab, mappings]
   );
 
-  async function handleTokens(tokens: unknown, sourceName: string) {
-    const parsed = flattenTokens(tokens);
-    if (!parsed.length) {
-      setStatus("No tokens found. Expected leaf nodes with value or $value.");
-      return;
-    }
-
+  function handleTokens(tokens: unknown, sourceName: string) {
     try {
-      setStatus(`Converting ${sourceName} with Style Dictionary...`);
-
-      const response = await postConvert({ tokens });
-      const payload = await parseApiResponse(response);
-
-      if (!response.ok) {
-        setStatus(payload.error ?? "Conversion failed.");
+      const normalized = normalizeTokens(tokens);
+      const parsed = flattenTokens(normalized);
+      if (!parsed.length) {
+        setStatus("No tokens found. Expected leaf nodes with value or $value.");
         return;
       }
 
-      setMappings(payload.mappings);
-      setCssOutput(payload.css);
-      setConfigOutput(payload.tailwindConfig);
+      const newMappings = createMappings(parsed);
+      setCssOutput(generateCssVariables(newMappings));
+      setConfigOutput(generateTailwindConfig(newMappings));
+      setMappings(newMappings);
       setActiveTab("all");
-      setStatus(`Processed ${payload.mappings.length} tokens from ${sourceName}.`);
+      setStatus(`Processed ${newMappings.length} tokens from ${sourceName}.`);
     } catch (error) {
-      if (error instanceof TypeError) {
-        setStatus("Could not reach the conversion API. Start `npm run dev:api` and try again.");
-        return;
-      }
-
       setStatus(error instanceof Error ? error.message : "Conversion failed.");
     }
   }
@@ -118,17 +107,16 @@ export function useTokenConverter(): [ConversionState, ConversionActions] {
     await stageFile(file);
   }
 
-  async function onConvertClick() {
+  function onConvertClick() {
     if (!pendingTokens || !selectedFileName) {
       setStatus("Choose a token JSON file before converting.");
       return;
     }
-
-    await handleTokens(pendingTokens, selectedFileName);
+    handleTokens(pendingTokens, selectedFileName);
   }
 
-  async function onLoadSample() {
-    await handleTokens(sampleTokens, "sample-tokens.json");
+  function onLoadSample() {
+    handleTokens(sampleTokens, "sample-tokens.json");
   }
 
   function onUpdateThemeKey(cssVarName: string, themeKey: string) {

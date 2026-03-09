@@ -1,4 +1,4 @@
-import type { TokenMapping } from "@ttc/core";
+import type { TokenMapping } from "token-tailwind";
 
 export function StatsCards({ mappings }: { mappings: TokenMapping[] }) {
   return (

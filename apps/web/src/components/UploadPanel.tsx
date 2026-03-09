@@ -7,8 +7,8 @@ interface UploadPanelProps {
   hasPendingTokens: boolean;
   onFileChange: (event: ChangeEvent<HTMLInputElement>) => Promise<void>;
   onFileDrop: (event: DragEvent<HTMLLabelElement>) => Promise<void>;
-  onConvertClick: () => Promise<void>;
-  onLoadSample: () => Promise<void>;
+  onConvertClick: () => void;
+  onLoadSample: () => void;
   onReset: () => void;
 }
 

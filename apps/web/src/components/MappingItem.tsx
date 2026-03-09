@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { TokenMapping } from "@ttc/core";
+import type { TokenMapping } from "token-tailwind";
 
 interface MappingItemProps {
   mapping: TokenMapping;
