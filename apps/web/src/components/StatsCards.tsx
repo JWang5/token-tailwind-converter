@@ -13,7 +13,7 @@ export function StatsCards({ mappings }: { mappings: TokenMapping[] }) {
       </article>
       <article className="rounded-2xl border border-border bg-panel p-lg">
         <span className="mb-xs block">Tailwind keys</span>
-        <strong className="text-3xl">{mappings.filter((item) => item.category !== "extend").length}</strong>
+        <strong className="text-3xl">{mappings.length}</strong>
       </article>
     </div>
   );

@@ -46,6 +46,15 @@ export function useTokenConverter() {
       setMappings(newMappings);
       setActiveTab('all');
       setStatus(`Processed ${newMappings.length} tokens from ${sourceName}.`);
+
+      const unconverted = newMappings.filter((m) => m.category === 'extend');
+      if (unconverted.length > 0) {
+        console.group(`[token-tailwind] ${unconverted.length} token(s) not mapped to a Tailwind category (category: extend):`);
+        for (const m of unconverted) {
+          console.log(`  ${m.cssVarName}  (type: ${m.type}, value: ${m.value})`);
+        }
+        console.groupEnd();
+      }
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Conversion failed.');
     }
@@ -100,6 +109,7 @@ export function useTokenConverter() {
   function onUpdateThemeKey(cssVarName: string, themeKey: string) {
     const nextMappings = updateMappingKey(mappings, cssVarName, themeKey);
     setMappings(nextMappings);
+    setCssOutput(generateCssVariables(nextMappings));
     setConfigOutput(generateTailwindConfig(nextMappings));
   }
 
@@ -134,7 +144,7 @@ export function useTokenConverter() {
       onUpdateThemeKey,
       resetState,
     },
-  ];
+  ] as const;
 }
 
 function getAvailableTabs(mappings: TokenMapping[]): MappingTabItem[] {

@@ -165,9 +165,10 @@ export function updateMappingKey(
     if (mapping.cssVarName === cssVarName) {
       return { ...mapping, themeKey: resolvedKey };
     }
-    // Cascade: update any themeValue that var()-references the renamed key.
-    if (mapping.themeValue === oldRef) {
-      return { ...mapping, themeValue: newRef };
+    // Cascade: update any themeValue that var()-references the renamed key,
+    // including cases where it is embedded within a larger value string.
+    if (mapping.themeValue.includes(oldRef)) {
+      return { ...mapping, themeValue: mapping.themeValue.replaceAll(oldRef, newRef) };
     }
     return mapping;
   });
@@ -182,7 +183,10 @@ export function generateTailwindConfig(mappings: TokenMapping[]): string {
         ? 'colors'
         : mapping.category;
     if (!groups.has(group)) groups.set(group, []);
-    groups.get(group)!.push(mapping);
+    const bucket = groups.get(group)!;
+    if (!bucket.some((m) => m.themeKey === mapping.themeKey)) {
+      bucket.push(mapping);
+    }
   }
 
   const lines: string[] = [
@@ -307,10 +311,7 @@ function inferType(
   if (joined.includes('opacity')) {
     return 'opacity';
   }
-  if (
-    typeof value === 'number' ||
-    /^\d+(\.\d+)?(px|rem|em|%)$/.test(String(value))
-  ) {
+  if (typeof value === 'number' || /^\d+(\.\d+)?px$/.test(String(value))) {
     return 'spacing';
   }
   return 'misc';
@@ -378,7 +379,7 @@ function suggestThemeKey(token: ParsedToken, _cssVarName: string): string {
     case 'spacing':
       return `--spacing-${stripLeading(token.path, ['spacing', 'space']).join('-') || last}`;
     case 'borderRadius':
-      return `--radius-${last}`;
+      return `--radius-${stripLeading(token.path, ['borderradius', 'radius']).join('-') || last}`;
     case 'fontSize':
       return `--text-${last}`;
     case 'boxShadow':

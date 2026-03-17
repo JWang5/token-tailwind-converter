@@ -1,5 +1,6 @@
 import type { TokenMapping } from "token-tailwind";
 import type { MappingTab, MappingTabItem } from "../converter/types";
+import { downloadText } from "../utils/downloadText";
 import { CodeOutputPanel } from "./CodeOutputPanel";
 import { MappingItem } from "./MappingItem";
 import { MappingTabs } from "./MappingTabs";
@@ -51,15 +52,15 @@ export function DashboardSection({
             Export Tailwind CSS
           </button>
         </div>
-      <div className="mt-2xl grid gap-8 overflow-hidden [grid-template-columns:repeat(2,minmax(0,1fr))] max-[900px]:grid-cols-1">
+        <div className="mt-2xl grid gap-8 overflow-hidden grid-cols-2 max-[900px]:grid-cols-1">
           <CodeOutputPanel
             title="Generated CSS variables"
             content={cssOutput}
           />
-        <CodeOutputPanel
-          title="Generated Tailwind CSS"
-          content={configOutput}
-        />
+          <CodeOutputPanel
+            title="Generated Tailwind CSS"
+            content={configOutput}
+          />
         </div>
       </section>
 
@@ -81,14 +82,4 @@ export function DashboardSection({
       </section>
     </section>
   );
-}
-
-function downloadText(fileName: string, content: string) {
-  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = fileName;
-  anchor.click();
-  URL.revokeObjectURL(url);
 }
