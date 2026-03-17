@@ -1,4 +1,4 @@
-import { useMemo, useState, type ChangeEvent, type DragEvent } from "react";
+import { useMemo, useState, type ChangeEvent, type DragEvent } from 'react';
 import {
   createMappings,
   flattenTokens,
@@ -6,51 +6,29 @@ import {
   generateTailwindConfig,
   normalizeTokens,
   type TokenMapping,
-  updateMappingKey
-} from "token-tailwind";
-import sampleTokens from "../../../../examples/sample-tokens.json";
+  updateMappingKey,
+} from 'token-tailwind';
+import sampleTokens from '../../../../examples/sample-tokens.json';
 import {
   getTabLabel,
   type MappingTab,
   type MappingTabItem,
-  TAB_ORDER
-} from "../converter/types";
+  TAB_ORDER,
+} from '../converter/types';
 
-export interface ConversionState {
-  status: string;
-  selectedFileName: string;
-  pendingTokens: unknown | null;
-  mappings: TokenMapping[];
-  cssOutput: string;
-  configOutput: string;
-  activeTab: MappingTab;
-  availableTabs: MappingTabItem[];
-  visibleMappings: TokenMapping[];
-}
-
-export interface ConversionActions {
-  setActiveTab: (tab: MappingTab) => void;
-  onFileChange: (event: ChangeEvent<HTMLInputElement>) => Promise<void>;
-  onFileDrop: (event: DragEvent<HTMLLabelElement>) => Promise<void>;
-  onConvertClick: () => void;
-  onLoadSample: () => void;
-  onUpdateThemeKey: (cssVarName: string, themeKey: string) => void;
-  resetState: () => void;
-}
-
-export function useTokenConverter(): [ConversionState, ConversionActions] {
-  const [status, setStatus] = useState("Waiting for a token file.");
-  const [selectedFileName, setSelectedFileName] = useState("");
+export function useTokenConverter() {
+  const [status, setStatus] = useState('');
+  const [selectedFileName, setSelectedFileName] = useState('');
   const [pendingTokens, setPendingTokens] = useState<unknown | null>(null);
   const [mappings, setMappings] = useState<TokenMapping[]>([]);
-  const [cssOutput, setCssOutput] = useState("");
-  const [configOutput, setConfigOutput] = useState("");
-  const [activeTab, setActiveTab] = useState<MappingTab>("all");
+  const [cssOutput, setCssOutput] = useState('');
+  const [configOutput, setConfigOutput] = useState('');
+  const [activeTab, setActiveTab] = useState<MappingTab>('all');
 
   const availableTabs = useMemo(() => getAvailableTabs(mappings), [mappings]);
   const visibleMappings = useMemo(
     () => getVisibleMappings(mappings, activeTab),
-    [activeTab, mappings]
+    [activeTab, mappings],
   );
 
   function handleTokens(tokens: unknown, sourceName: string) {
@@ -58,7 +36,7 @@ export function useTokenConverter(): [ConversionState, ConversionActions] {
       const normalized = normalizeTokens(tokens);
       const parsed = flattenTokens(normalized);
       if (!parsed.length) {
-        setStatus("No tokens found. Expected leaf nodes with value or $value.");
+        setStatus('No tokens found. Expected leaf nodes with value or $value.');
         return;
       }
 
@@ -66,10 +44,10 @@ export function useTokenConverter(): [ConversionState, ConversionActions] {
       setCssOutput(generateCssVariables(newMappings));
       setConfigOutput(generateTailwindConfig(newMappings));
       setMappings(newMappings);
-      setActiveTab("all");
+      setActiveTab('all');
       setStatus(`Processed ${newMappings.length} tokens from ${sourceName}.`);
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : "Conversion failed.");
+      setStatus(error instanceof Error ? error.message : 'Conversion failed.');
     }
   }
 
@@ -86,7 +64,7 @@ export function useTokenConverter(): [ConversionState, ConversionActions] {
       setStatus(
         error instanceof Error
           ? `Could not parse ${file.name}: ${error.message}`
-          : "Could not parse JSON."
+          : 'Could not parse JSON.',
       );
     }
   }
@@ -96,7 +74,7 @@ export function useTokenConverter(): [ConversionState, ConversionActions] {
     if (!file) return;
 
     await stageFile(file);
-    event.target.value = "";
+    event.target.value = '';
   }
 
   async function onFileDrop(event: DragEvent<HTMLLabelElement>) {
@@ -109,14 +87,14 @@ export function useTokenConverter(): [ConversionState, ConversionActions] {
 
   function onConvertClick() {
     if (!pendingTokens || !selectedFileName) {
-      setStatus("Choose a token JSON file before converting.");
+      setStatus('Choose a token JSON file before converting.');
       return;
     }
     handleTokens(pendingTokens, selectedFileName);
   }
 
   function onLoadSample() {
-    handleTokens(sampleTokens, "sample-tokens.json");
+    handleTokens(sampleTokens, 'sample-tokens.json');
   }
 
   function onUpdateThemeKey(cssVarName: string, themeKey: string) {
@@ -126,13 +104,13 @@ export function useTokenConverter(): [ConversionState, ConversionActions] {
   }
 
   function resetState() {
-    setSelectedFileName("");
+    setSelectedFileName('');
     setPendingTokens(null);
     setMappings([]);
-    setCssOutput("");
-    setConfigOutput("");
-    setActiveTab("all");
-    setStatus("Waiting for a token file.");
+    setCssOutput('');
+    setConfigOutput('');
+    setActiveTab('all');
+    setStatus('');
   }
 
   return [
@@ -145,7 +123,7 @@ export function useTokenConverter(): [ConversionState, ConversionActions] {
       configOutput,
       activeTab,
       availableTabs,
-      visibleMappings
+      visibleMappings,
     },
     {
       setActiveTab,
@@ -154,8 +132,8 @@ export function useTokenConverter(): [ConversionState, ConversionActions] {
       onConvertClick,
       onLoadSample,
       onUpdateThemeKey,
-      resetState
-    }
+      resetState,
+    },
   ];
 }
 
@@ -166,20 +144,25 @@ function getAvailableTabs(mappings: TokenMapping[]): MappingTabItem[] {
   }
 
   for (const mapping of mappings) {
-    counts.set("all", (counts.get("all") ?? 0) + 1);
+    counts.set('all', (counts.get('all') ?? 0) + 1);
     const tab = mapping.type as MappingTab;
     counts.set(tab, (counts.get(tab) ?? 0) + 1);
   }
 
-  return TAB_ORDER.filter((tab) => tab === "all" || (counts.get(tab) ?? 0) > 0).map((tab) => ({
+  return TAB_ORDER.filter(
+    (tab) => tab === 'all' || (counts.get(tab) ?? 0) > 0,
+  ).map((tab) => ({
     id: tab,
     label: getTabLabel(tab),
-    count: counts.get(tab) ?? 0
+    count: counts.get(tab) ?? 0,
   }));
 }
 
-function getVisibleMappings(mappings: TokenMapping[], activeTab: MappingTab): TokenMapping[] {
-  if (activeTab === "all") {
+function getVisibleMappings(
+  mappings: TokenMapping[],
+  activeTab: MappingTab,
+): TokenMapping[] {
+  if (activeTab === 'all') {
     return mappings;
   }
 
@@ -188,10 +171,10 @@ function getVisibleMappings(mappings: TokenMapping[], activeTab: MappingTab): To
 
 function parseJsonInput(input: string): unknown {
   const normalized = input
-    .replace(/^\uFEFF/, "")
+    .replace(/^\uFEFF/, '')
     .trim()
-    .replace(/^```(?:json)?\s*/i, "")
-    .replace(/\s*```$/, "");
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/, '');
 
   return JSON.parse(normalized);
 }
